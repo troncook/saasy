@@ -1,3 +1,14 @@
+node_modules
+.next
+.env
+.env.local
+.env.*.local
+dist
+coverage
+*.log
+pnpm-lock.yaml
+Dockerfile.prod
+tmp
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies

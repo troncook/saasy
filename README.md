@@ -1,36 +1,81 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# EvidencePack — CMMC Export Pack MVP
 
-## Getting Started
+Multi-tenant SaaS starter to generate CMMC export packs (scope, checklist, POA&M, ZIP export) for contractors and consultants. Stack: Next.js 14 (App Router), TypeScript, Tailwind + shadcn-style UI, Prisma + Postgres, NextAuth (credentials), Zod, Archiver, csv-stringify, optional GCS signed URLs.
 
-First, run the development server:
+## Quick start (local)
 
 ```bash
+npm install
+docker-compose up -d
+npm run db:migrate
+npm run db:seed
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- App: http://localhost:3000  
+- Seed user: `owner@example.com` / `Password123!`
+- Local exports: streamed ZIP download when `GCS_BUCKET` is empty.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+See `.env.example`.
 
-## Learn More
+Required:
+- `DATABASE_URL` (Postgres; Cloud SQL in prod)
+- `NEXTAUTH_SECRET`
+- `NEXTAUTH_URL` (set to deployed Cloud Run URL in prod)
+- `GCS_BUCKET` (optional; when set exports upload to GCS and return signed URL)
+- `GOOGLE_CLOUD_PROJECT` (optional; used for GCS client)
 
-To learn more about Next.js, take a look at the following resources:
+For local GCS signed URLs, authenticate ADC: `gcloud auth application-default login`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `npm run dev` — start dev server
+- `npm run build` / `npm start`
+- `npm run lint`
+- `npm run db:migrate` — prisma migrate dev
+- `npm run db:seed` — load requirement library + sample org/user/projects
+- `npm run db:reset` — reset database (destroys data)
+- `npm run db:generate` — prisma client
 
-## Deploy on Vercel
+## Features
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Multi-tenant: Org -> Users -> Clients -> Projects (assessments)
+- Auth: credentials login/register, protected `/app` routes
+- Projects: scope form, requirements checklist (CMMC L1 + sample L2), POA&M with 180-day countdown, optional evidence manifest
+- Templates: clone project as template; create project from template
+- Export: ZIP with `index.html`, `Scope.json`, `Requirements.csv`, `POAM.csv`, `SPRS_Submission_Worksheet.csv`
+  - If `GCS_BUCKET` is set: upload ZIP to `exports/org_<orgId>/project_<projectId>/EvidencePack_<date>.zip` and return signed URL
+  - Else: stream ZIP download
+- Evidence (optional): signed PUT URL to GCS for uploads; manifest stored in DB and referenced in ZIP
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Data model (Prisma)
+
+Org, User, Client, Project, Scope, Requirement, ProjectRequirement, PoamItem, EvidenceItem (+ enums Role, Framework, ProjectStatus, RequirementStatus, AssessorType).
+
+Requirement library lives in `data/requirements/{cmmc_l1.json,cmmc_l2_sample.json}` and seeds via `npm run db:seed`.
+
+## Deployment (Cloud Run + Cloud SQL + GCS)
+
+1. Install gcloud CLI and authenticate.
+2. Set `GOOGLE_CLOUD_PROJECT` and optionally `REGION` (default `us-central1`).
+3. Run `infra/gcp_bootstrap.sh` (enables APIs, creates service account, Cloud SQL Postgres, bucket, secrets, and deploys Cloud Run from source).
+4. After deploy, update Secret Manager/Cloud Run env `NEXTAUTH_URL` to the service URL.
+
+Dockerfile is Cloud Run–ready (no custom web server). Cloud SQL connection added via `--add-cloudsql-instances`.
+
+## Notes / guardrails
+
+- Tenant isolation enforced on every query (orgId from session).
+- When a requirement first becomes POA&M, `poamStartDate` is set; countdown is 180 days.
+- Scoring: L1 = MET/total*100, L2 sample = MET/total*110.
+- Evidence tab shows banner: “Upload sanitized evidence only.”
+- If `GCS_BUCKET` not set, export still works via download; evidence uploads are disabled.
+
+## Testing checklist
+
+- Register org, login, create client and project, fill scope.
+- Update requirement statuses (MET/NOT_MET/POAM), add POA&M items and observe countdown.
+- Generate export (download locally, or signed URL when `GCS_BUCKET` set).
+- Verify org isolation by inspecting queries that always include `orgId`.

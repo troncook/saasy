@@ -1,0 +1,159 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  OWNER
+  EDITOR
+  VIEWER
+}
+
+enum Framework {
+  CMMC_L1
+  CMMC_L2
+}
+
+enum ProjectStatus {
+  PLANNING
+  ACTIVE
+  SUBMITTED
+}
+
+enum RequirementStatus {
+  MET
+  NOT_MET
+  POAM
+}
+
+enum AssessorType {
+  SELF
+  THIRD_PARTY
+}
+
+model Org {
+  id   String @id @default(cuid())
+  name String @unique
+  createdAt DateTime  @default(now())
+  users     User[]
+  clients   Client[]
+  projects  Project[]
+}
+
+model User {
+  id           String   @id @default(cuid())
+  orgId        String
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         Role
+  createdAt    DateTime @default(now())
+  org          Org      @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  evidence     EvidenceItem[]
+}
+
+model Client {
+  id        String   @id @default(cuid())
+  orgId     String
+  name      String
+  notes     String?
+  createdAt DateTime @default(now())
+  org       Org      @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  projects  Project[]
+  @@index([orgId])
+}
+
+model Project {
+  id         String         @id @default(cuid())
+  orgId      String
+  clientId   String?
+  name       String
+  framework  Framework
+  status     ProjectStatus  @default(PLANNING)
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+  isTemplate Boolean        @default(false)
+  org        Org            @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  client     Client?        @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  scope      Scope?
+  checklist  ProjectRequirement[]
+  @@index([orgId])
+}
+
+model Scope {
+  id            String       @id @default(cuid())
+  projectId     String       @unique
+  cageCodes     String[]
+  systems       String?
+  boundaryNotes String?
+  sspName       String?
+  sspVersion    String?
+  sspDate       DateTime?
+  assessorType  AssessorType @default(SELF)
+  attestorName  String?
+  attestorTitle String?
+  attestorEmail String?
+  updatedAt     DateTime     @updatedAt
+  project       Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model Requirement {
+  id              String    @id
+  framework       Framework
+  family          String
+  title           String
+  description     String
+  objectives      String[]
+  evidencePrompts String[]
+  projectLinks    ProjectRequirement[]
+  @@index([framework])
+}
+
+model ProjectRequirement {
+  id             String             @id @default(cuid())
+  projectId      String
+  requirementId  String
+  status         RequirementStatus  @default(NOT_MET)
+  notes          String?
+  poamStartDate  DateTime?
+  lastUpdatedAt  DateTime           @updatedAt
+  project        Project            @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  requirement    Requirement        @relation(fields: [requirementId], references: [id], onDelete: Cascade)
+  poamItems      PoamItem[]
+  evidenceItems  EvidenceItem[]
+  @@unique([projectId, requirementId])
+  @@index([projectId])
+}
+
+model PoamItem {
+  id                   String             @id @default(cuid())
+  projectRequirementId String
+  weakness             String
+  plannedAction        String
+  owner                String
+  dueDate              DateTime
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+  closedAt             DateTime?
+  projectRequirement   ProjectRequirement @relation(fields: [projectRequirementId], references: [id], onDelete: Cascade)
+}
+
+model EvidenceItem {
+  id                   String             @id @default(cuid())
+  projectRequirementId String
+  bucket               String?
+  objectName           String?
+  filename             String
+  mimeType             String
+  size                 Int
+  description          String?
+  uploadedByUserId     String
+  createdAt            DateTime           @default(now())
+  projectRequirement   ProjectRequirement @relation(fields: [projectRequirementId], references: [id], onDelete: Cascade)
+  uploadedBy           User               @relation(fields: [uploadedByUserId], references: [id], onDelete: Cascade)
+}
+

@@ -1,0 +1,138 @@
+[
+  {
+    "id": "L1-AC.1.001",
+    "framework": "CMMC_L1",
+    "family": "Access Control",
+    "title": "Limit system access to authorized users",
+    "description": "Ensure only authorized users and processes can access systems.",
+    "objectives": ["Identify authorized users", "Restrict access for others"],
+    "evidencePrompts": ["Access control policy", "User access listing with approvals"]
+  },
+  {
+    "id": "L1-AC.1.002",
+    "framework": "CMMC_L1",
+    "family": "Access Control",
+    "title": "Limit system access to transactions and functions",
+    "description": "Limit actions to authorized roles.",
+    "objectives": ["Define RBAC", "Prevent unapproved actions"],
+    "evidencePrompts": ["RBAC matrix", "Application permission exports"]
+  },
+  {
+    "id": "L1-AC.1.003",
+    "framework": "CMMC_L1",
+    "family": "Access Control",
+    "title": "Control external connections",
+    "description": "Authorize and monitor external system connections.",
+    "objectives": ["Identify external interfaces", "Authorize allowed connections"],
+    "evidencePrompts": ["Firewall ruleset", "Network diagram"]
+  },
+  {
+    "id": "L1-AC.1.004",
+    "framework": "CMMC_L1",
+    "family": "Access Control",
+    "title": "Control information flow",
+    "description": "Enforce approved flow of information within and between systems.",
+    "objectives": ["Define allowed data paths", "Block unapproved transfers"],
+    "evidencePrompts": ["Data flow diagram", "DLP/filter rules"]
+  },
+  {
+    "id": "L1-IA.1.076",
+    "framework": "CMMC_L1",
+    "family": "Identification and Authentication",
+    "title": "Identify users before access",
+    "description": "Associate identity with each account.",
+    "objectives": ["Unique user identifiers", "Account ownership"],
+    "evidencePrompts": ["Account naming standard", "User list sample"]
+  },
+  {
+    "id": "L1-IA.1.077",
+    "framework": "CMMC_L1",
+    "family": "Identification and Authentication",
+    "title": "Authenticate users before access",
+    "description": "Verify identity via password or MFA prior to access.",
+    "objectives": ["Authentication required at login", "Protect credentials"],
+    "evidencePrompts": ["Auth policy", "Password/MFA settings"]
+  },
+  {
+    "id": "L1-MA.1.115",
+    "framework": "CMMC_L1",
+    "family": "Maintenance",
+    "title": "Perform periodic maintenance",
+    "description": "Schedule and track maintenance on organizational systems.",
+    "objectives": ["Define maintenance cadence", "Log completed maintenance"],
+    "evidencePrompts": ["Maintenance calendar", "Ticketing exports"]
+  },
+  {
+    "id": "L1-MP.1.118",
+    "framework": "CMMC_L1",
+    "family": "Media Protection",
+    "title": "Sanitize media before disposal",
+    "description": "Sanitize or destroy media containing federal information.",
+    "objectives": ["Identify media needing sanitization", "Apply approved methods"],
+    "evidencePrompts": ["Disposal logs", "Sanitization procedure"]
+  },
+  {
+    "id": "L1-PE.1.131",
+    "framework": "CMMC_L1",
+    "family": "Physical Protection",
+    "title": "Limit physical access",
+    "description": "Control physical access to systems and equipment.",
+    "objectives": ["Enforce facility access controls", "Limit to authorized personnel"],
+    "evidencePrompts": ["Badge policy", "Access control exports"]
+  },
+  {
+    "id": "L1-PE.1.132",
+    "framework": "CMMC_L1",
+    "family": "Physical Protection",
+    "title": "Escort visitors",
+    "description": "Escort and monitor visitors.",
+    "objectives": ["Require escorts", "Track visitor activity"],
+    "evidencePrompts": ["Visitor policy", "Visitor logs"]
+  },
+  {
+    "id": "L1-PE.1.133",
+    "framework": "CMMC_L1",
+    "family": "Physical Protection",
+    "title": "Maintain physical access audit logs",
+    "description": "Maintain audit logs of physical access.",
+    "objectives": ["Capture entry/exit events", "Retain logs per policy"],
+    "evidencePrompts": ["Access logs", "Retention settings"]
+  },
+  {
+    "id": "L1-PE.1.134",
+    "framework": "CMMC_L1",
+    "family": "Physical Protection",
+    "title": "Control physical access devices",
+    "description": "Manage keys, badges, and other access devices.",
+    "objectives": ["Inventory access devices", "Revoke lost/stolen devices quickly"],
+    "evidencePrompts": ["Badge inventory", "Revocation process"]
+  },
+  {
+    "id": "L1-SI.1.210",
+    "framework": "CMMC_L1",
+    "family": "System and Information Integrity",
+    "title": "Identify and correct system flaws",
+    "description": "Identify, report, and remediate system flaws.",
+    "objectives": ["Track vulnerabilities", "Apply updates"],
+    "evidencePrompts": ["Patch policy", "Recent deployment report"]
+  },
+  {
+    "id": "L1-SI.1.211",
+    "framework": "CMMC_L1",
+    "family": "System and Information Integrity",
+    "title": "Provide malicious code protection",
+    "description": "Deploy anti-malware capabilities.",
+    "objectives": ["Install anti-malware", "Enable scans"],
+    "evidencePrompts": ["EDR deployment list", "Scan configuration"]
+  },
+  {
+    "id": "L1-SI.1.212",
+    "framework": "CMMC_L1",
+    "family": "System and Information Integrity",
+    "title": "Update malicious code protections",
+    "description": "Ensure anti-malware signatures are updated.",
+    "objectives": ["Automate signature updates", "Monitor update status"],
+    "evidencePrompts": ["Update logs", "Alerting rules"]
+  }
+]
+

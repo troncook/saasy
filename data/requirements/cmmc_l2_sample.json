@@ -1,0 +1,183 @@
+[
+  {
+    "id": "L2-3.1.1",
+    "framework": "CMMC_L2",
+    "family": "Access Control",
+    "title": "Limit system access to authorized users",
+    "description": "Sample set: ensure only authorized users can access CUI systems.",
+    "objectives": ["Identify authorized users", "Prevent access by unauthorized accounts"],
+    "evidencePrompts": ["User provisioning workflow", "Access review record"]
+  },
+  {
+    "id": "L2-3.1.2",
+    "framework": "CMMC_L2",
+    "family": "Access Control",
+    "title": "Limit system access to transactions and functions",
+    "description": "Sample set: restrict user actions to approved functions.",
+    "objectives": ["Map roles to transactions", "Enforce least privilege"],
+    "evidencePrompts": ["RBAC matrix", "Permissions export"]
+  },
+  {
+    "id": "L2-3.1.3",
+    "framework": "CMMC_L2",
+    "family": "Access Control",
+    "title": "Control flow of CUI",
+    "description": "Sample set: enforce approved information flow.",
+    "objectives": ["Document allowed data paths", "Block unapproved transfers"],
+    "evidencePrompts": ["Data flow diagram", "DLP ruleset"]
+  },
+  {
+    "id": "L2-3.1.5",
+    "framework": "CMMC_L2",
+    "family": "Access Control",
+    "title": "Privacy and security notices",
+    "description": "Sample set: display system use notices at logon.",
+    "objectives": ["Provide notice text", "Ensure notice shown before login"],
+    "evidencePrompts": ["Login banner screenshot", "Policy reference"]
+  },
+  {
+    "id": "L2-3.1.7",
+    "framework": "CMMC_L2",
+    "family": "Access Control",
+    "title": "Prevent non-privileged use of privileged functions",
+    "description": "Sample set: restrict admin actions to privileged accounts.",
+    "objectives": ["Separate admin roles", "Log privileged activity"],
+    "evidencePrompts": ["Admin role definition", "Privileged access monitoring report"]
+  },
+  {
+    "id": "L2-3.3.1",
+    "framework": "CMMC_L2",
+    "family": "Audit and Accountability",
+    "title": "Create and retain audit records",
+    "description": "Sample set: generate audit logs for CUI-relevant events.",
+    "objectives": ["Capture security events", "Retain logs per policy"],
+    "evidencePrompts": ["Syslog config", "Retention settings"]
+  },
+  {
+    "id": "L2-3.3.3",
+    "framework": "CMMC_L2",
+    "family": "Audit and Accountability",
+    "title": "Review and update audited events",
+    "description": "Sample set: periodically review which events are audited.",
+    "objectives": ["Define review cadence", "Update audit scope when systems change"],
+    "evidencePrompts": ["Audit scope review record", "Change log for audit rules"]
+  },
+  {
+    "id": "L2-3.3.7",
+    "framework": "CMMC_L2",
+    "family": "Audit and Accountability",
+    "title": "Provide audit reduction and report generation",
+    "description": "Sample set: use tooling to query and summarize audit logs.",
+    "objectives": ["Aggregate audit events", "Generate reports"],
+    "evidencePrompts": ["SIEM dashboard screenshot", "Audit query output"]
+  },
+  {
+    "id": "L2-3.5.1",
+    "framework": "CMMC_L2",
+    "family": "Identification and Authentication",
+    "title": "Identify users and processes",
+    "description": "Sample set: assign unique IDs to users and processes.",
+    "objectives": ["Unique IDs for each user", "Track service accounts"],
+    "evidencePrompts": ["Account inventory", "Service account standard"]
+  },
+  {
+    "id": "L2-3.5.3",
+    "framework": "CMMC_L2",
+    "family": "Identification and Authentication",
+    "title": "Enforce password complexity",
+    "description": "Sample set: enforce password policies on systems.",
+    "objectives": ["Set minimum length/complexity", "Rotate or MFA"],
+    "evidencePrompts": ["Password policy", "Directory settings"]
+  },
+  {
+    "id": "L2-3.5.7",
+    "framework": "CMMC_L2",
+    "family": "Identification and Authentication",
+    "title": "Employ multi-factor authentication",
+    "description": "Sample set: require MFA for remote and admin access.",
+    "objectives": ["Enable MFA", "Apply to remote/admin"],
+    "evidencePrompts": ["MFA enforcement settings", "Auth logs showing MFA"]
+  },
+  {
+    "id": "L2-3.7.2",
+    "framework": "CMMC_L2",
+    "family": "Configuration Management",
+    "title": "Establish and maintain baseline configurations",
+    "description": "Sample set: maintain documented secure baselines.",
+    "objectives": ["Record baseline configs", "Approve baseline changes"],
+    "evidencePrompts": ["Baseline checklist", "Change approval record"]
+  },
+  {
+    "id": "L2-3.7.4",
+    "framework": "CMMC_L2",
+    "family": "Configuration Management",
+    "title": "Analyze and track changes",
+    "description": "Sample set: track and audit configuration changes.",
+    "objectives": ["Require change requests", "Log implemented changes"],
+    "evidencePrompts": ["Change tickets", "Configuration audit logs"]
+  },
+  {
+    "id": "L2-3.11.1",
+    "framework": "CMMC_L2",
+    "family": "Risk Assessment",
+    "title": "Periodically assess risk",
+    "description": "Sample set: perform risk assessments for operations/assets.",
+    "objectives": ["Document risk methodology", "Update risk register"],
+    "evidencePrompts": ["Risk assessment", "Risk register excerpt"]
+  },
+  {
+    "id": "L2-3.12.1",
+    "framework": "CMMC_L2",
+    "family": "Awareness and Training",
+    "title": "Train personnel",
+    "description": "Sample set: provide role-based security training.",
+    "objectives": ["Deliver training", "Track completion"],
+    "evidencePrompts": ["Training outline", "Completion report"]
+  },
+  {
+    "id": "L2-3.13.1",
+    "framework": "CMMC_L2",
+    "family": "System and Communications Protection",
+    "title": "Boundary protection",
+    "description": "Sample set: monitor and control communications at boundaries.",
+    "objectives": ["Implement boundary defenses", "Inspect traffic for policy violations"],
+    "evidencePrompts": ["Firewall diagram", "IDS/IPS policy"]
+  },
+  {
+    "id": "L2-3.13.5",
+    "framework": "CMMC_L2",
+    "family": "System and Communications Protection",
+    "title": "Subnetworks for public components",
+    "description": "Sample set: place public services on separate subnetworks.",
+    "objectives": ["Isolate public services", "Restrict east-west access"],
+    "evidencePrompts": ["DMZ diagram", "Segmentation controls"]
+  },
+  {
+    "id": "L2-3.14.1",
+    "framework": "CMMC_L2",
+    "family": "System and Information Integrity",
+    "title": "Identify and correct system flaws",
+    "description": "Sample set: manage vulnerabilities and patches.",
+    "objectives": ["Scan for vulnerabilities", "Remediate within policy"],
+    "evidencePrompts": ["Scan summary", "Patch records"]
+  },
+  {
+    "id": "L2-3.14.3",
+    "framework": "CMMC_L2",
+    "family": "System and Information Integrity",
+    "title": "Monitor security alerts and advisories",
+    "description": "Sample set: receive and act on advisories.",
+    "objectives": ["Subscribe to advisories", "Track responses"],
+    "evidencePrompts": ["Alert handling SOP", "Advisory response log"]
+  },
+  {
+    "id": "L2-3.14.5",
+    "framework": "CMMC_L2",
+    "family": "System and Information Integrity",
+    "title": "Perform vulnerability scans and remediation",
+    "description": "Sample set: conduct scanning and fix findings.",
+    "objectives": ["Define scan cadence", "Verify remediation"],
+    "evidencePrompts": ["Scan schedule", "Remediation verification"]
+  }
+]
+

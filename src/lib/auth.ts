@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db";
 import { compare } from "bcryptjs";
-import NextAuth from "next-auth";
+import NextAuth, { type NextAuthOptions, getServerSession } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { z } from "zod";
 
@@ -11,7 +11,7 @@ const credentialsSchema = z.object({
   password: z.string().min(6),
 });
 
-export const { handlers, auth, signIn, signOut } = NextAuth({
+export const authOptions: NextAuthOptions = {
   session: { strategy: "jwt" },
   pages: {
     signIn: "/login",
@@ -65,5 +65,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       return session;
     },
   },
-});
+};
+
+export const getServerAuth = () => getServerSession(authOptions);
+
+export default NextAuth(authOptions);
+
+// Backwards-compatible named export for code paths expecting `auth()`.
+export const auth = getServerAuth;
 

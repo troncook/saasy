@@ -1,10 +1,10 @@
-import { auth } from "@/lib/auth";
+import { getSessionUser } from "@/lib/session";
 import { prisma } from "@/lib/db";
 import { redirect } from "next/navigation";
 
 export async function requireSession() {
-  const session = await auth();
-  if (!session?.user) {
+  const session = await getSessionUser();
+  if (!session?.orgId) {
     redirect("/login");
   }
   return session;
@@ -13,7 +13,7 @@ export async function requireSession() {
 export async function assertProjectAccess(projectId: string) {
   const session = await requireSession();
   const project = await prisma.project.findFirst({
-    where: { id: projectId, orgId: session.user.orgId },
+    where: { id: projectId, orgId: session.orgId },
   });
   if (!project) {
     throw new Error("Project not found or access denied");
@@ -24,7 +24,7 @@ export async function assertProjectAccess(projectId: string) {
 export async function assertClientAccess(clientId: string) {
   const session = await requireSession();
   const client = await prisma.client.findFirst({
-    where: { id: clientId, orgId: session.user.orgId },
+    where: { id: clientId, orgId: session.orgId },
   });
   if (!client) {
     throw new Error("Client not found or access denied");

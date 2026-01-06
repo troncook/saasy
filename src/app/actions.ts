@@ -1,6 +1,7 @@
 "use server";
 
-import { auth } from "@/lib/auth";
+import { getFirebaseAdminAuth } from "@/lib/firebaseAdmin";
+import { getSessionUser } from "@/lib/session";
 import { prisma } from "@/lib/db";
 import {
   checklistUpdateSchema,
@@ -19,9 +20,12 @@ type Framework = "CMMC_L1" | "CMMC_L2";
 type RequirementStatus = "MET" | "NOT_MET" | "POAM";
 
 async function requireUser() {
-  const session = await auth();
-  if (!session?.user) redirect("/login");
-  return session.user;
+  const session = await getSessionUser();
+  if (!session?.email) redirect("/login");
+  // ensure user exists in DB
+  const dbUser = await prisma.user.findUnique({ where: { email: session.email } });
+  if (!dbUser) redirect("/register");
+  return { ...session, id: dbUser.id, orgId: dbUser.orgId, role: dbUser.role };
 }
 
 async function ensureProject(projectId: string, orgId: string) {
@@ -36,6 +40,21 @@ export async function registerAction(
 ): Promise<ActionState> {
   const parsed = registerSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: parsed.error.errors.map((e) => e.message).join(", ") };
+
+  // create Firebase user if needed
+  let firebaseUserId: string;
+  const admin = getFirebaseAdminAuth();
+  try {
+    const userRecord = await admin.getUserByEmail(parsed.data.email);
+    firebaseUserId = userRecord.uid;
+  } catch {
+    const created = await admin.createUser({
+      email: parsed.data.email,
+      password: parsed.data.password,
+      displayName: parsed.data.name,
+    });
+    firebaseUserId = created.uid;
+  }
 
   const existing = await prisma.user.findUnique({ where: { email: parsed.data.email } });
   if (existing) return { error: "Email already registered" };
@@ -52,6 +71,8 @@ export async function registerAction(
       orgId: org.id,
     },
   });
+
+  await admin.setCustomUserClaims(firebaseUserId, { orgId: org.id, role: "OWNER" });
 
   redirect("/login?registered=1");
   return { error: null };

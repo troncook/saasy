@@ -1,11 +1,11 @@
-import { auth } from "@/lib/auth";
+import { getSessionUser } from "@/lib/session";
 import { prisma } from "@/lib/db";
 import Link from "next/link";
 import { SignOutButton } from "@/components/sign-out-button";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const session = await auth();
-  const org = session?.user?.orgId ? await prisma.org.findUnique({ where: { id: session.user.orgId } }) : null;
+  const session = await getSessionUser();
+  const org = session?.orgId ? await prisma.org.findUnique({ where: { id: session.orgId } }) : null;
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -28,9 +28,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </nav>
           </div>
           <div className="flex items-center gap-3 text-sm text-muted-foreground">
-            {session?.user && (
+            {session && (
               <div className="text-right">
-                <div className="font-semibold text-foreground">{session.user.email}</div>
+                <div className="font-semibold text-foreground">{session.email}</div>
                 <div>{org?.name || "Org"}</div>
               </div>
             )}

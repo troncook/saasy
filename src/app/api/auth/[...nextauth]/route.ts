@@ -1,3 +1,7 @@
+import NextAuth from "next-auth";
+import { authOptions } from "@/lib/auth";
+
 export const runtime = "nodejs";
-export { handlers as GET, handlers as POST } from "@/lib/auth";
+export const GET = NextAuth(authOptions);
+export const POST = NextAuth(authOptions);
 

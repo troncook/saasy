@@ -1,14 +1,14 @@
 import { notFound } from "next/navigation";
-import { auth } from "@/lib/auth";
+import { getSessionUser } from "@/lib/session";
 import { prisma } from "@/lib/db";
 import { ProjectTabsClient } from "./tabs";
 
 export default async function ProjectPage({ params }: { params: { projectId: string } }) {
-  const session = await auth();
-  if (!session?.user) return null;
+  const session = await getSessionUser();
+  if (!session?.orgId) return null;
 
   const project = await prisma.project.findFirst({
-    where: { id: params.projectId, orgId: session.user.orgId },
+    where: { id: params.projectId, orgId: session.orgId },
     include: {
       scope: true,
       client: true,

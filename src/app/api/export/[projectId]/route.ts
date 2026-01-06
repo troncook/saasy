@@ -1,4 +1,4 @@
-import { auth } from "@/lib/auth";
+import { getSessionUser } from "@/lib/session";
 import { prisma } from "@/lib/db";
 import { uploadBufferToGCS, getBucketName, getSignedReadUrl } from "@/lib/gcs";
 import { computeScore } from "@/lib/utils";
@@ -159,23 +159,20 @@ async function buildZip(projectId: string, orgId: string) {
   return Buffer.concat(chunks);
 }
 
-export async function GET(
-  _req: NextRequest,
-  context: { params: Promise<{ projectId: string }> },
-) {
-  const session = await auth();
-  if (!session?.user) {
+export async function GET(_req: NextRequest, context: { params: Promise<{ projectId: string }> }) {
+  const session = await getSessionUser();
+  if (!session?.orgId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   const { projectId } = await context.params;
 
-  const buffer = await buildZip(projectId, session.user.orgId);
+  const buffer = await buildZip(projectId, session.orgId);
   if (!buffer) return NextResponse.json({ error: "Project not found" }, { status: 404 });
 
   const bucket = getBucketName();
   if (bucket) {
-    const objectName = `exports/org_${session.user.orgId}/project_${projectId}/EvidencePack_${new Date()
+    const objectName = `exports/org_${session.orgId}/project_${projectId}/EvidencePack_${new Date()
       .toISOString()
       .slice(0, 10)}.zip`;
     const file = await uploadBufferToGCS(objectName, buffer, "application/zip");

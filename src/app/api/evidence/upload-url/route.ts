@@ -1,11 +1,11 @@
-import { auth } from "@/lib/auth";
+import { getSessionUser } from "@/lib/session";
 import { prisma } from "@/lib/db";
 import { getBucketName, getSignedUploadUrl } from "@/lib/gcs";
 import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {
-  const session = await auth();
-  if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const session = await getSessionUser();
+  if (!session?.orgId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const bucket = getBucketName();
   if (!bucket) return NextResponse.json({ error: "GCS_BUCKET not configured" }, { status: 400 });
 
@@ -19,11 +19,11 @@ export async function POST(req: Request) {
     where: { id: projectRequirementId },
     include: { project: true },
   });
-  if (!requirement || requirement.project.orgId !== session.user.orgId) {
+  if (!requirement || requirement.project.orgId !== session.orgId) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
-  const objectName = `evidence/org_${session.user.orgId}/project_${requirement.projectId}/${Date.now()}_${filename.replace(
+  const objectName = `evidence/org_${session.orgId}/project_${requirement.projectId}/${Date.now()}_${filename.replace(
     /[^a-zA-Z0-9._-]/g,
     "_",
   )}`;
@@ -39,7 +39,7 @@ export async function POST(req: Request) {
       mimeType,
       size: size ? Number(size) : 0,
       description,
-      uploadedByUserId: session.user.id,
+      uploadedByUserId: session.dbId || session.uid,
     },
   });
 

@@ -1,18 +1,18 @@
 import { createProjectFromTemplateAction } from "@/app/actions";
 import { FormSubmit } from "@/components/form-submit";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { auth } from "@/lib/auth";
+import { getSessionUser } from "@/lib/session";
 import { prisma } from "@/lib/db";
 import { CreateProjectForm } from "./forms";
 
 export const dynamic = "force-dynamic";
 
 export default async function NewProjectPage() {
-  const session = await auth();
-  if (!session?.user) return null;
+  const session = await getSessionUser();
+  if (!session?.orgId) return null;
   const [clients, templates] = await Promise.all([
-    prisma.client.findMany({ where: { orgId: session.user.orgId }, orderBy: { name: "asc" } }),
-    prisma.project.findMany({ where: { orgId: session.user.orgId, isTemplate: true }, orderBy: { updatedAt: "desc" } }),
+    prisma.client.findMany({ where: { orgId: session.orgId }, orderBy: { name: "asc" } }),
+    prisma.project.findMany({ where: { orgId: session.orgId, isTemplate: true }, orderBy: { updatedAt: "desc" } }),
   ]);
 
   return (

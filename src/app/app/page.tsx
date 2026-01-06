@@ -1,4 +1,4 @@
-import { auth } from "@/lib/auth";
+import { getSessionUser } from "@/lib/session";
 import { prisma } from "@/lib/db";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
@@ -32,11 +32,11 @@ async function getProjects(orgId: string, search?: string) {
 }
 
 export default async function DashboardPage({ searchParams }: { searchParams: { q?: string } }) {
-  const session = await auth();
-  if (!session?.user) return null;
+  const session = await getSessionUser();
+  if (!session?.email || !session.orgId) return null;
   const query = searchParams.q;
-  const org = await prisma.org.findUnique({ where: { id: session.user.orgId } });
-  const projects = await getProjects(session.user.orgId, query);
+  const org = await prisma.org.findUnique({ where: { id: session.orgId } });
+  const projects = await getProjects(session.orgId, query);
 
   return (
     <div className="space-y-5">

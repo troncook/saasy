@@ -1,15 +1,15 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { auth } from "@/lib/auth";
+import { getSessionUser } from "@/lib/session";
 import { prisma } from "@/lib/db";
 import { EditClientCard, NewClientForm } from "./forms";
 
 export const dynamic = "force-dynamic";
 
 export default async function ClientsPage() {
-  const session = await auth();
-  if (!session?.user) return null;
+  const session = await getSessionUser();
+  if (!session?.orgId) return null;
   const clients = await prisma.client.findMany({
-    where: { orgId: session.user.orgId },
+    where: { orgId: session.orgId },
     orderBy: { createdAt: "desc" },
   });
 

@@ -3,9 +3,15 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, useState } from "react";
+import { firebaseAuth, googleProvider } from "@/lib/firebase-client";
+import {
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  UserCredential,
+  getIdToken,
+} from "firebase/auth";
 
 export function LoginForm() {
   const router = useRouter();
@@ -13,6 +19,16 @@ export function LoginForm() {
   const registered = searchParams.get("registered");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  async function persistSession(cred: UserCredential) {
+    const idToken = await getIdToken(cred.user, true);
+    const res = await fetch("/api/auth/session", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ idToken }),
+    });
+    if (!res.ok) throw new Error("Could not start session");
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -22,13 +38,33 @@ export function LoginForm() {
     const email = formData.get("email") as string;
     const password = formData.get("password") as string;
 
-    const res = await signIn("credentials", { email, password, redirect: false, callbackUrl: "/app" });
-    if (res?.error) {
+    try {
+      if (!firebaseAuth) throw new Error("Auth not ready");
+      const cred = await signInWithEmailAndPassword(firebaseAuth, email, password);
+      await persistSession(cred);
+      router.push("/app");
+    } catch (err) {
+      console.error(err);
       setError("Invalid email or password");
+    } finally {
       setLoading(false);
-      return;
     }
-    router.push("/app");
+  }
+
+  async function handleGoogle() {
+    setError(null);
+    setLoading(true);
+    try {
+      if (!firebaseAuth || !googleProvider) throw new Error("Auth not ready");
+      const cred = await signInWithPopup(firebaseAuth, googleProvider);
+      await persistSession(cred);
+      router.push("/app");
+    } catch (err) {
+      console.error(err);
+      setError("Google sign-in failed");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -45,6 +81,9 @@ export function LoginForm() {
       </div>
       <Button type="submit" className="w-full" disabled={loading}>
         {loading ? "Signing in..." : "Sign in"}
+      </Button>
+      <Button type="button" variant="outline" className="w-full" disabled={loading} onClick={handleGoogle}>
+        {loading ? "Signing in..." : "Sign in with Google"}
       </Button>
       <p className="text-xs text-muted-foreground">Demo: owner@example.com / Password123!</p>
     </form>
